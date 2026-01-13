@@ -43,14 +43,19 @@ async function startServer() {
     }
   })
   initSocket(io);
+  
+  // Try to connect to database, but don't block server startup
   db.sequelize
-    .sync({
-      alter: true,
-      // force: true
+    .authenticate()
+    .then(() => {
+      console.log("Database connection established successfully.");
+      return db.sequelize.sync({
+        alter: true,
+        // force: true
+      });
     })
     .then(async () => {
-
-
+      console.log("Database models synchronized.");
       server.listen(port, () => {
         console.log(`Server listening on port ${port}!`);
         createInitialEntries();
@@ -61,7 +66,13 @@ async function startServer() {
       });
     })
     .catch((error) => {
-      console.error("Sequelize sync error:", error);
+      console.error("Database connection error:", error.message);
+      console.warn("Starting server without database connection...");
+      // Start server even if database fails (for development)
+      server.listen(port || 3000, () => {
+        console.log(`Server listening on port ${port || 3000} (without database)!`);
+        console.log("Note: Some features may not work without database connection.");
+      });
     });
   // server.listen(3000, () => console.log("Server running on 3000"));
 
