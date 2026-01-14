@@ -87,12 +87,13 @@ async function updateBroadcastUserList(req, res) {
 
         const updatedAllNotification = await Broadcast_push_notification.update(
             {
-                users: sequelize.fn('array_append', sequelize.col('users'), user_id)
+                users: Sequelize.literal(
+                    `JSON_ARRAY_APPEND(COALESCE(users, '[]'), '$', ${user_id})`
+                )
             },
             {
-                where: sequelize.where(
-                    sequelize.literal(`NOT (users @> ARRAY[${user_id}]::integer[])`),
-                    true
+                where: Sequelize.literal(
+                    `NOT JSON_CONTAINS(COALESCE(users, '[]'), CAST('${user_id}' AS JSON))`
                 )
             }
         );

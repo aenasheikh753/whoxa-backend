@@ -133,7 +133,7 @@ async function getChatsByIds(chatIds, includeParticipants = false , user_id) {
             },
             {
                 model: Message,
-                where: Sequelize.literal(`NOT ("Message"."deleted_for" @> ARRAY[${user_id}::numeric])`),
+                where: Sequelize.literal(`NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${user_id}' AS JSON))`),
                 order: [["createdAt", "DESC"]], // Order messages by latest createdAt
 
                 limit:1

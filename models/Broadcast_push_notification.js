@@ -17,9 +17,16 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: "",
       },
       users:{
-        type: DataTypes.ARRAY(DataTypes.INTEGER),
+        type: DataTypes.JSON,
         allowNull: true,
         defaultValue: [],
+        get() {
+          const value = this.getDataValue("users");
+          return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+        },
+        set(value) {
+          this.setDataValue("users", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+        },
       }
   
      

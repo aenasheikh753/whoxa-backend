@@ -92,10 +92,10 @@ async function createLanguageTranslation(language_payload) {
                 allowNull: true,
             });
 
-            // Update the newly added column with values from the 'key' column
+            // Update the newly added column with values from the 'key' column (MySQL compatible)
             await queryInterface.sequelize.query(`
-                UPDATE "Language_translations"
-                SET "${language_payload.language}" = "key"
+                UPDATE \`Language_translations\`
+                SET \`${language_payload.language}\` = \`key\`
               `);
 
 
@@ -111,8 +111,8 @@ async function createLanguageTranslation(language_payload) {
 async function getKeywords(filterPayload, pagination = { page: 1, pageSize: 10 }) {
     try {
         const results = await sequelize.query(
-            `SELECT "key_id", "key", "${filterPayload.language}" 
-             FROM "Language_translations"`,
+            `SELECT \`key_id\`, \`key\`, \`${filterPayload.language}\` 
+             FROM \`Language_translations\``,
             {
                 type: sequelize.QueryTypes.SELECT,
             }
@@ -136,7 +136,7 @@ async function getKeywords(filterPayload, pagination = { page: 1, pageSize: 10 }
 async function getLanguageTranslation(terget_language) {
     try {
         const results = await sequelize.query(
-            `SELECT key_id, "key" FROM "Language_translations"`,
+            `SELECT key_id, \`key\` FROM \`Language_translations\``,
             {
                 type: sequelize.QueryTypes.SELECT,
             }
@@ -234,9 +234,9 @@ const addDefaultEntries = async () => {
           allowNull: true,
         });
 
-        // ⚡ Backfill the new column for existing rows
+        // ⚡ Backfill the new column for existing rows (MySQL compatible)
         await sequelize.query(
-          `UPDATE "Language_translations" SET "${lang}" = "key" WHERE "${lang}" IS NULL;`
+          `UPDATE \`Language_translations\` SET \`${lang}\` = \`key\` WHERE \`${lang}\` IS NULL;`
         );
       }
     }

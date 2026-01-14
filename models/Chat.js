@@ -44,24 +44,52 @@ module.exports = (sequelize, DataTypes) => {
           defaultValue: false,
         },
         archived_for: {
-          type: DataTypes.ARRAY(DataTypes.DECIMAL),
+          type: DataTypes.JSON,
           allowNull: true,
           defaultValue: [], // Array of user_ids who deleted the message
+          get() {
+            const value = this.getDataValue("archived_for");
+            return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+          },
+          set(value) {
+            this.setDataValue("archived_for", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+          },
         },
         blocked_by: {
-          type: DataTypes.ARRAY(DataTypes.DECIMAL),
+          type: DataTypes.JSON,
           allowNull: true,
           defaultValue: [], // Array of user_ids who deleted the message
+          get() {
+            const value = this.getDataValue("blocked_by");
+            return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+          },
+          set(value) {
+            this.setDataValue("blocked_by", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+          },
         },
         cleared_for: {
-          type: DataTypes.ARRAY(DataTypes.DECIMAL),
+          type: DataTypes.JSON,
           allowNull: true,
           defaultValue: [], // Array of user_ids who cleared the chat
+          get() {
+            const value = this.getDataValue("cleared_for");
+            return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+          },
+          set(value) {
+            this.setDataValue("cleared_for", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+          },
         },
         deleted_for: {
-          type: DataTypes.ARRAY(DataTypes.DECIMAL),
+          type: DataTypes.JSON,
           allowNull: true,
           defaultValue: [], // Array of user_ids who cleared the chat
+          get() {
+            const value = this.getDataValue("deleted_for");
+            return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+          },
+          set(value) {
+            this.setDataValue("deleted_for", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+          },
         },
       },
       {

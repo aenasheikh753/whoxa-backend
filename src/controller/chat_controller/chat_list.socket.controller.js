@@ -49,7 +49,7 @@ async function chat_list(socket, data, emitEvent, archived_chat = false) {
           [Op.and]: [
             // Exclude deleted messages for current user
             Sequelize.literal(
-              `NOT ("Message"."deleted_for" @> ARRAY[${userId}::numeric])`
+              `NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${userId}' AS JSON))`
             ),
             { message_type: { [Op.ne]: "block" } } // Exclude "block" type
           ]
@@ -161,14 +161,10 @@ async function chat_list(socket, data, emitEvent, archived_chat = false) {
                 chat_id: chats.chat_id,
                 [Op.and]: [
                   Sequelize.literal(
-                    `NOT ("archived_for" @> ARRAY[${Number(
-                      isUser.user_id
-                    )}]::numeric[])`
+                    `NOT JSON_CONTAINS(COALESCE("archived_for", '[]'), CAST('${Number(isUser.user_id)}' AS JSON))`
                   ),
                   Sequelize.literal(
-                    `NOT ("deleted_for" @> ARRAY[${Number(
-                      isUser.user_id
-                    )}]::numeric[])`
+                    `NOT JSON_CONTAINS(COALESCE("deleted_for", '[]'), CAST('${Number(isUser.user_id)}' AS JSON))`
                   ),
                 ],
                 updatedAt: {
@@ -190,7 +186,7 @@ async function chat_list(socket, data, emitEvent, archived_chat = false) {
                 chat_id: chats.chat_id,
                 [Op.and]: [
                   Sequelize.literal(
-                    `("archived_for" @> ARRAY[${Number(isUser.user_id)}]::numeric[])`
+                    `JSON_CONTAINS(COALESCE("archived_for", '[]'), CAST('${Number(isUser.user_id)}' AS JSON))`
                   ),
                 ],
                 updatedAt: {

@@ -379,9 +379,9 @@ async function getGroupChats({
     // Build where clause
     let whereClause = { chat_type: "group" };
     if (search && search.trim()) {
-      whereClause.group_name = {
-        [Sequelize.Op.iLike]: `%${search.trim()}%`, // case-insensitive search
-      };
+      whereClause.group_name = Sequelize.literal(
+        `LOWER(group_name) LIKE LOWER('%${search.trim().replace(/'/g, "''")}%')`
+      ); // case-insensitive search (MySQL compatible)
     }
 
     // Fetch chats

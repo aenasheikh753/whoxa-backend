@@ -53,7 +53,7 @@ async function chatMedia(req, res) {
     // Ensure only media not deleted for everyone is fetched
     filteredData.deleted_for_everyone = false;
     filteredData.deleted_for = Sequelize.literal(
-      `NOT ("Message"."deleted_for" @> ARRAY[${user_id}::numeric])`
+      `NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${user_id}' AS JSON))`
     );
 
     // Fetch media records using pagination

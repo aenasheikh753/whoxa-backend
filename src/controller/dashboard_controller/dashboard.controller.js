@@ -1,6 +1,6 @@
 const { User, Chat, Call } = require('../../../models');
 const { generalResponse } = require('../../helper/response.helper');
-const { Op, fn, col } = require('sequelize');
+const { Op, fn, col, literal } = require('sequelize');
 const updateFieldsFilter = require('../../helper/updateField.helper');
 
 async function getUsersCntByMonthsYears(req, res) {
@@ -155,7 +155,9 @@ async function getUsersCntByLoginType(req, res) {
           : {}),
         ...(filteredData.login_platform
           ? {
-              platforms: { [Op.contains]: [filteredData.login_platform] }, // array contains check
+              [Op.and]: [
+                literal(`JSON_CONTAINS(platforms, JSON_QUOTE('${filteredData.login_platform}'))`)
+              ]
             }
           : {}),
       },

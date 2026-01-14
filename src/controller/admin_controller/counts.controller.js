@@ -1,6 +1,6 @@
 const admin_cnts_service = require("../../service/repository/admin_counts.service");
 const { generalResponse } = require("../../helper/response.helper");
-const { Op } = require("sequelize");
+const { Op, literal } = require("sequelize");
 
 /**
  * 👥 Get total number of users
@@ -79,18 +79,26 @@ async function getUsersCntByLoginType(req, res) {
 async function getUsersListByPlatform(req, res) {
   try {
     // ✅ Count users who logged in via Web
+    // For MySQL JSON fields, use JSON_CONTAINS function with proper JSON string format
     const webUserCounts = await admin_cnts_service.getUsersCounts({
-      platforms: { [Op.contains]: ["web"] },
+      [Op.and]: [
+        literal(`JSON_CONTAINS(platforms, JSON_QUOTE('web'))`)
+      ]
     });
 
     // ✅ Count users who logged in via Android
     const androidUserCounts = await admin_cnts_service.getUsersCounts({
-      platforms: { [Op.contains]: ["android"] },
+      [Op.and]: [
+        literal(`JSON_CONTAINS(platforms, JSON_QUOTE('android'))`)
+      ]
     });
 
-     const iosUserCounts = await admin_cnts_service.getUsersCounts({
-       platforms: { [Op.contains]: ["ios"] },
-     });
+    // ✅ Count users who logged in via iOS
+    const iosUserCounts = await admin_cnts_service.getUsersCounts({
+      [Op.and]: [
+        literal(`JSON_CONTAINS(platforms, JSON_QUOTE('ios'))`)
+      ]
+    });
 
     // ✅ Send response
     return generalResponse(res, {
@@ -106,7 +114,11 @@ async function getUsersListByPlatform(req, res) {
     console.error("Error in getUsersListByPlatform:", error);
     return res
       .status(500)
-      .json({ error: "Failed to fetch user counts by platform" });
+      .json({ 
+        error: "Failed to fetch user counts by platform", 
+        details: error.message,
+        stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
   }
 }
 

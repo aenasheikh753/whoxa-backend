@@ -5,11 +5,22 @@ const {
   getReport_types,
   updateReportTypes,
 } = require("../../service/repository/Report_types.service");
-const { getUser, isAdmin } = require("../../service/repository/user.service");
+const { getUser } = require("../../service/repository/user.service");
 
 async function uploadReportTypes(req, res) {
     try {
-        const user_id = req.authData.user_id;
+        // Check if the user is admin (admin users have admin_id, not user_id)
+        if (req.user_type !== "admin" && !req.authData?.admin_id) {
+            return generalResponse(
+                res,
+                {},
+                "User Not authorized",
+                false,
+                true,
+                403
+            );
+        }
+
         let allowedUpdateFieldsMandatory = ['report_text', 'report_for'];
         let filteredData;
 
@@ -28,21 +39,8 @@ async function uploadReportTypes(req, res) {
             );
         }
 
-        // Check if the user has admin privileges
-        const is_admin = isAdmin(user_id);
-        if (!is_admin) {
-            return generalResponse(
-                res,
-                {},
-                "User Not authorized",
-                false,
-                true,
-                403
-            );
-        }
-
         // Create a new report type
-        const newReporttypes = createReportTypes(filteredData);
+        const newReporttypes = await createReportTypes(filteredData);
 
         // If successfully created, return success response
         if (newReporttypes) {

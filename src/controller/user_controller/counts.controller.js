@@ -22,10 +22,10 @@ async function counts(req, res) {
       {
         [Op.and]: [
           Sequelize.literal(
-            `NOT ("Message"."deleted_for" @> ARRAY['${isUser.user_id}']::decimal[])` // Exclude deleted messages
+            `NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${isUser.user_id}' AS JSON))` // Exclude deleted messages
           ),
           Sequelize.literal(
-            `"Message"."starred_for" @> ARRAY['${isUser.user_id}']::decimal[]` // Include only starred messages
+            `JSON_CONTAINS(COALESCE("Message"."starred_for", '[]'), CAST('${isUser.user_id}' AS JSON))` // Include only starred messages
           ),
         ],
       },
@@ -87,7 +87,7 @@ async function counts(req, res) {
     // Count unread notifications for the user
     const unreadCount = await Broadcast_push_notification.count({
       where: Sequelize.where(
-        Sequelize.literal(`NOT (users @> ARRAY[${user_id}]::integer[])`), // Check if user_id is not in users array
+        Sequelize.literal(`NOT JSON_CONTAINS(COALESCE(users, '[]'), CAST('${user_id}' AS JSON))`), // Check if user_id is not in users array
         true
       ),
     });

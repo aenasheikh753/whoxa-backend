@@ -16,10 +16,10 @@ async function starredMessageList(req, res) {
     const baseWhere = {
       [Op.and]: [
         Sequelize.literal(
-          `NOT ("Message"."deleted_for" @> ARRAY['${isUser.user_id}']::decimal[])`
+          `NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${isUser.user_id}' AS JSON))`
         ),
         Sequelize.literal(
-          `"Message"."starred_for" @> ARRAY['${isUser.user_id}']::decimal[]`
+          `JSON_CONTAINS(COALESCE("Message"."starred_for", '[]'), CAST('${isUser.user_id}' AS JSON))`
         ),
       ],
     };

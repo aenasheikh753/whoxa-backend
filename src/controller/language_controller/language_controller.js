@@ -220,7 +220,7 @@ async function translate_all_keywords(req, res) {
       const translatedValue = translation_res[setting_id];
 
       await sequelize.query(
-        `UPDATE "Language_translations" SET "${language.Records[0].language}" = :translatedValue WHERE "key_id" = :setting_id`,
+        `UPDATE \`Language_translations\` SET \`${language.Records[0].language}\` = :translatedValue WHERE \`key_id\` = :setting_id`,
         {
           replacements: { translatedValue, setting_id },
           type: sequelize.QueryTypes.UPDATE,
@@ -284,7 +284,7 @@ async function translate_single_keywords(req, res) {
 
     // Update DB record for this keyword
     const updateResult = await sequelize.query(
-      `UPDATE "Language_translations" SET "${language.Records[0].language}" = :translatedValue WHERE "key_id" = :key_id`,
+      `UPDATE \`Language_translations\` SET \`${language.Records[0].language}\` = :translatedValue WHERE \`key_id\` = :key_id`,
       {
         replacements: { translatedValue, key_id: filteredData.key_id },
         type: sequelize.QueryTypes.UPDATE,
@@ -346,7 +346,7 @@ async function manual_edit_keyword(req, res) {
 
     // Update DB record for this keyword
     const updateResult = await sequelize.query(
-      `UPDATE "Language_translations" SET "${language.Records[0].language}" = :translatedValue WHERE "key_id" = :key_id`,
+      `UPDATE \`Language_translations\` SET \`${language.Records[0].language}\` = :translatedValue WHERE \`key_id\` = :key_id`,
       {
         replacements: { translatedValue, key_id: filteredData.key_id },
         type: sequelize.QueryTypes.UPDATE,

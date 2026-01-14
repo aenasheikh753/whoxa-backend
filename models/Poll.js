@@ -7,9 +7,16 @@ module.exports = (sequelize, DataTypes) => {
             autoIncrement: true,
         },
         poll_options: {
-            type: DataTypes.JSONB,
+            type: DataTypes.JSON,
             allowNull: false,
             defaultValue: [],
+            get() {
+                const value = this.getDataValue("poll_options");
+                return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+            },
+            set(value) {
+                this.setDataValue("poll_options", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+            },
         },
         allow_multiple_votes: {
             type: DataTypes.BOOLEAN,

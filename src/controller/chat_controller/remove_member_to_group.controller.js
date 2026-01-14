@@ -51,9 +51,9 @@ async function removeMember(req, res) {
     if (filteredData.delete_chat) {
       chat_service.updateChat(
         {
-          // Append user_id to "deleted_for" array in DB
+          // Append user_id to "deleted_for" array in DB (MySQL JSON function)
           deleted_for: Sequelize.literal(
-            `array_append("deleted_for", ${user_id})`
+            `JSON_ARRAY_APPEND(COALESCE(deleted_for, '[]'), '$', ${user_id})`
           ),
         },
         { chat_id: filteredData.chat_id }
@@ -131,13 +131,11 @@ async function removeMember(req, res) {
               }
             );
 
-            // Mark chat as deleted for this user too
+            // Mark chat as deleted for this user too (MySQL JSON function)
             chat_service.updateChat(
               {
-                deleted_for: sequelize.fn(
-                  "array_append",
-                  sequelize.col("deleted_for"),
-                  filteredData.user_id
+                deleted_for: Sequelize.literal(
+                  `JSON_ARRAY_APPEND(COALESCE(deleted_for, '[]'), '$', ${filteredData.user_id})`
                 ),
               },
               { chat_id: filteredData.chat_id }

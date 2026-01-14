@@ -37,13 +37,16 @@ async function searchMessage(req, res) {
         chat_id: {
           [Op.in]: chat_ids, // Search only in user's chats
         },
-        message_content: {
-          [Op.iLike]: `%${filteredData.search_text}%`, // Case-insensitive search by message text
-        },
+        message_content: Sequelize.where(
+          Sequelize.fn('LOWER', Sequelize.col('message_content')),
+          {
+            [Op.like]: `%${filteredData.search_text.toLowerCase()}%`
+          }
+        ), // Case-insensitive search by message text (MySQL compatible)
         deleted_for_everyone: false, // Exclude globally deleted messages
         deleted_for: {
-          // Exclude messages that are deleted for this user
-          [Op.not]: Sequelize.literal(`array['${user_id}']::decimal[]`),
+          // Exclude messages that are deleted for this user (MySQL JSON function)
+          [Op.not]: Sequelize.literal(`JSON_CONTAINS(COALESCE(deleted_for, '[]'), CAST('${user_id}' AS JSON))`),
         },
         message_type: "text", // Only search in text messages
       },

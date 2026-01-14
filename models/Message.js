@@ -90,14 +90,28 @@ module.exports = (sequelize, DataTypes) => {
       },
     },
     deleted_for: {
-      type: DataTypes.ARRAY(DataTypes.DECIMAL),
+      type: DataTypes.JSON,
       allowNull: true,
       defaultValue: [], // Array of user_ids who deleted the message
+      get() {
+        const value = this.getDataValue("deleted_for");
+        return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+      },
+      set(value) {
+        this.setDataValue("deleted_for", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+      },
     },
     starred_for: {
-      type: DataTypes.ARRAY(DataTypes.DECIMAL),
+      type: DataTypes.JSON,
       allowNull: true,
       defaultValue: [], // Array of user_ids who deleted the message
+      get() {
+        const value = this.getDataValue("starred_for");
+        return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+      },
+      set(value) {
+        this.setDataValue("starred_for", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+      },
     },
     deleted_for_everyone: {
       type: DataTypes.BOOLEAN,

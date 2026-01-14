@@ -54,9 +54,16 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: "",
     },
     socket_ids: {
-      type: DataTypes.ARRAY(DataTypes.STRING),
+      type: DataTypes.JSON,
       allowNull: false,
       defaultValue: [],
+      get() {
+        const value = this.getDataValue("socket_ids");
+        return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+      },
+      set(value) {
+        this.setDataValue("socket_ids", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+      },
     },
     mobile_num: {
       type: DataTypes.STRING,
@@ -178,32 +185,40 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: false,
     },
     platforms: {
-      type: DataTypes.ARRAY(DataTypes.STRING),
+      type: DataTypes.JSON,
       allowNull: false,
       defaultValue: [],
+      get() {
+        const value = this.getDataValue("platforms");
+        return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+      },
       set(value) {
         if (Array.isArray(value)) {
           const cleaned = value.filter(
             (item) => typeof item === "string" && item.trim() !== ""
           );
-          this.setDataValue("platforms", cleaned);
+          this.setDataValue("platforms", JSON.stringify(cleaned));
         } else {
-          this.setDataValue("platforms", []);
+          this.setDataValue("platforms", JSON.stringify([]));
         }
       },
     },
     ip_address: {
-      type: DataTypes.ARRAY(DataTypes.STRING),
+      type: DataTypes.JSON,
       allowNull: false,
       defaultValue: [],
+      get() {
+        const value = this.getDataValue("ip_address");
+        return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+      },
       set(value) {
         if (Array.isArray(value)) {
           const cleaned = value.filter(
             (item) => typeof item === "string" && item.trim() !== ""
           );
-          this.setDataValue("ip_address", cleaned);
+          this.setDataValue("ip_address", JSON.stringify(cleaned));
         } else {
-          this.setDataValue("ip_address", []);
+          this.setDataValue("ip_address", JSON.stringify([]));
         }
       },
     },
@@ -223,9 +238,16 @@ module.exports = (sequelize, DataTypes) => {
     },
 
     contact_details: {
-      type: DataTypes.JSONB, // Using JSONB to store array of objects
+      type: DataTypes.JSON, // Using JSON to store array of objects (MySQL compatible)
       allowNull: false,
       defaultValue: [],
+      get() {
+        const value = this.getDataValue("contact_details");
+        return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+      },
+      set(value) {
+        this.setDataValue("contact_details", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+      },
     },
     total_media_limit: {
       type: DataTypes.TEXT,

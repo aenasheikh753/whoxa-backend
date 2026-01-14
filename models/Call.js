@@ -36,14 +36,28 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: false,
       },
       users: {
-        type: DataTypes.ARRAY(DataTypes.DECIMAL),
+        type: DataTypes.JSON,
         allowNull: false,
         defaultValue: [],
+        get() {
+          const value = this.getDataValue("users");
+          return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+        },
+        set(value) {
+          this.setDataValue("users", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+        },
       },
       current_users:{
-        type: DataTypes.ARRAY(DataTypes.DECIMAL),
+        type: DataTypes.JSON,
         allowNull: false,
         defaultValue: [],
+        get() {
+          const value = this.getDataValue("current_users");
+          return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+        },
+        set(value) {
+          this.setDataValue("current_users", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+        },
       },
       room_id: {
         type: DataTypes.STRING,

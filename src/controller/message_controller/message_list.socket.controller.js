@@ -217,7 +217,7 @@ async function message_list(socket, data, emitEvent) {
                 [Op.in]: ['image', 'video', 'gif'], // Accepts an array of types
               },
               [Op.and]: [
-                Sequelize.literal(`NOT ("Message"."deleted_for" @> ARRAY['${isUser.user_id}']::decimal[])`)
+                Sequelize.literal(`NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${isUser.user_id}' AS JSON))`)
               ]
             },
             includeOptionsforChat,
@@ -234,7 +234,7 @@ async function message_list(socket, data, emitEvent) {
               chat_id: data.chat_id,
               message_type: data.message_type,
               [Op.and]: [
-                Sequelize.literal(`NOT ("Message"."deleted_for" @> ARRAY['${isUser.user_id}']::decimal[])`)
+                Sequelize.literal(`NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${isUser.user_id}' AS JSON))`)
               ]
             },
             includeOptionsforChat,
@@ -251,7 +251,7 @@ async function message_list(socket, data, emitEvent) {
               chat_id: data.chat_id,
               message_type: { [Op.ne]: "block" },
               [Op.and]: [
-                Sequelize.literal(`NOT ("Message"."deleted_for" @> ARRAY['${isUser.user_id}']::decimal[])`)
+                Sequelize.literal(`NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${isUser.user_id}' AS JSON))`)
               ],
 
             },
@@ -277,7 +277,7 @@ async function message_list(socket, data, emitEvent) {
             {
               chat_id: data.chat_id,
               [Op.and]: [
-                Sequelize.literal(`NOT ("Message"."deleted_for" @> ARRAY['${isUser.user_id}']::decimal[])`)
+                Sequelize.literal(`NOT JSON_CONTAINS(COALESCE("Message"."deleted_for", '[]'), CAST('${isUser.user_id}' AS JSON))`)
               ],
               pinned: true
             },

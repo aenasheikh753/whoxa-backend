@@ -46,14 +46,28 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: new Date(Date.now() + 24 * 60 * 60 * 1000)
         },
         tagged: {
-            type: DataTypes.ARRAY(DataTypes.DECIMAL),
+            type: DataTypes.JSON,
             allowNull: true,
             defaultValue: [],
+            get() {
+                const value = this.getDataValue("tagged");
+                return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+            },
+            set(value) {
+                this.setDataValue("tagged", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+            },
         },
         views: {
-            type: DataTypes.ARRAY(DataTypes.DECIMAL),
+            type: DataTypes.JSON,
             allowNull: false,
             defaultValue: [],
+            get() {
+                const value = this.getDataValue("views");
+                return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+            },
+            set(value) {
+                this.setDataValue("views", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+            },
         },
         is_expired:{
             type: DataTypes.BOOLEAN,

@@ -55,9 +55,16 @@ module.exports = (sequelize, DataTypes) => {
             defaultValue: false,
         },
         socket_ids: {
-            type: DataTypes.ARRAY(DataTypes.STRING),
+            type: DataTypes.JSON,
             allowNull: false,
             defaultValue: [],
+            get() {
+                const value = this.getDataValue("socket_ids");
+                return Array.isArray(value) ? value : (value ? JSON.parse(value) : []);
+            },
+            set(value) {
+                this.setDataValue("socket_ids", Array.isArray(value) ? JSON.stringify(value) : JSON.stringify([]));
+            },
         },
         profile_pic: {
             type: DataTypes.STRING,

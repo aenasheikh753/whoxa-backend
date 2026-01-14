@@ -52,12 +52,13 @@ async function clearChat(req, res) {
     }
 
     // Step 1: Mark all messages as deleted for this user (soft delete)
+    // MySQL: Use JSON_ARRAY_APPEND to append user_id to deleted_for JSON array
     await message_service.updateMessage(
       { chat_id: chat_id },
       {
-        // Append user_id to "deleted_for" array in DB
+        // Append user_id to "deleted_for" array in DB (MySQL JSON function)
         deleted_for: Sequelize.literal(
-          `array_append("deleted_for", ${user_id})`
+          `JSON_ARRAY_APPEND(COALESCE(deleted_for, '[]'), '$', ${user_id})`
         ),
       }
     );
@@ -68,7 +69,7 @@ async function clearChat(req, res) {
       await chat_service.updateChat(
         {
           deleted_for: Sequelize.literal(
-            `array_append("deleted_for", ${user_id})`
+            `JSON_ARRAY_APPEND(COALESCE(deleted_for, '[]'), '$', ${user_id})`
           ),
         },
         { chat_id: chat_id }
@@ -78,7 +79,7 @@ async function clearChat(req, res) {
       await chat_service.updateChat(
         {
           cleared_for: Sequelize.literal(
-            `array_append("cleared_for", ${user_id})`
+            `JSON_ARRAY_APPEND(COALESCE(cleared_for, '[]'), '$', ${user_id})`
           ),
         },
         { chat_id: chat_id }
